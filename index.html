@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>에듀케레 분석지 – Visang-4</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f0f2f7;color:#222;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+#sidebar{width:230px;min-height:100vh;background:#1a2744;color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+#sidebar .logo{padding:22px 16px 10px;border-bottom:1px solid #2e3f66}
+#sidebar .logo .brand{font-family:'Playfair Display',serif;color:#c8a84b;font-size:15px;line-height:1.3}
+#sidebar .logo .sub{font-size:10px;color:#aab;margin-top:4px}
+#sidebar .passage-list{flex:1;overflow-y:auto;padding:12px 0}
+#sidebar .passage-btn{display:block;width:100%;text-align:left;padding:10px 16px;background:none;border:none;color:#ccd;font-size:12px;cursor:pointer;border-left:3px solid transparent;transition:all .2s;font-family:'Noto Sans KR',sans-serif}
+#sidebar .passage-btn:hover{background:#243260;color:#fff}
+#sidebar .passage-btn.active{background:#243260;border-left-color:#c8a84b;color:#fff;font-weight:700}
+#sidebar .passage-num{display:inline-block;background:#c8a84b;color:#1a2744;border-radius:3px;padding:1px 6px;font-size:10px;margin-right:6px;font-weight:700}
+
+/* MAIN */
+#main{margin-left:230px;flex:1;display:flex;flex-direction:column}
+#topbar{background:#1a2744;color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+#topbar .title{font-family:'Playfair Display',serif;color:#c8a84b;font-size:18px}
+#topbar .subtitle{font-size:11px;color:#aab;margin-top:2px}
+
+/* TABS */
+.tab-bar{display:flex;background:#fff;border-bottom:2px solid #1a2744;overflow-x:auto;padding:0 20px}
+.tab-btn{padding:12px 18px;background:none;border:none;font-size:13px;color:#666;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-family:'Noto Sans KR',sans-serif;font-weight:500}
+.tab-btn:hover{color:#1a2744}
+.tab-btn.active{color:#1a2744;border-bottom-color:#c8a84b;font-weight:700}
+
+/* CONTENT */
+.tab-content{display:none;padding:28px;max-width:900px;margin:0 auto;width:100%}
+.tab-content.active{display:block}
+
+/* PASSAGE BOX */
+.passage-box{background:#fff;border:1.5px solid #1a2744;border-left:5px solid #c8a84b;border-radius:6px;padding:20px 24px;margin-bottom:24px;font-family:'EB Garamond',serif;font-size:17px;line-height:1.9;color:#1a2744}
+
+/* SECTION HEADERS */
+.sec-header{font-family:'Playfair Display',serif;color:#1a2744;font-size:16px;border-bottom:2px solid #c8a84b;padding-bottom:6px;margin:24px 0 14px}
+
+/* SENTENCE ANALYSIS */
+.sent-block{margin-bottom:22px}
+.sent-num{display:inline-block;background:#1a2744;color:#c8a84b;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:12px;font-weight:700;margin-right:8px;flex-shrink:0}
+.sent-eng{background:#fff;border:1px solid #ccc;border-left:4px solid #2e75b6;border-radius:4px;padding:12px 16px;font-family:'EB Garamond',serif;font-size:16px;line-height:1.8;color:#1a2744;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px}
+.sent-slash{background:#f8f9fc;border-radius:4px;padding:10px 14px;font-size:13px;color:#444;margin-bottom:8px;line-height:1.7}
+.slash-kor{color:#666;font-size:12px;margin-top:4px}
+.gram-item{background:#fffbf0;border-left:3px solid #c8a84b;padding:8px 12px;margin-bottom:6px;font-size:12.5px;border-radius:3px}
+.gram-item .gname{color:#7F6000;font-weight:700}
+.gram-item .gex{color:#555;margin-top:2px}
+.gram-item .gpt{color:#1a2744;margin-top:2px}
+
+/* VOCABULARY */
+.vocab-item{background:#fff;border:1px solid #e0e6ed;border-radius:5px;padding:10px 14px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.vocab-word{font-family:'EB Garamond',serif;font-size:16px;font-weight:600;color:#1a2744;min-width:140px}
+.vocab-meaning{color:#333;font-size:13px;flex:1;min-width:100px}
+.vocab-pos{background:#e8edf5;color:#1a2744;border-radius:3px;padding:1px 7px;font-size:11px;font-weight:700}
+.vocab-deriv{color:#888;font-size:12px;font-style:italic}
+
+/* GRAMMAR */
+.gram-block{background:#fff;border:1px solid #e0e6ed;border-radius:6px;padding:14px 18px;margin-bottom:12px}
+.gram-title{color:#1a2744;font-weight:700;font-size:14px;margin-bottom:6px}
+.gram-evidence{background:#f8f9fc;border-radius:4px;padding:8px 12px;font-family:'EB Garamond',serif;font-size:14px;color:#333;margin-bottom:6px;font-style:italic}
+.gram-point{font-size:12.5px;color:#555;line-height:1.7}
+
+/* TRANSLATION */
+.trans-box{background:#fff;border:1px solid #e0e6ed;border-radius:6px;padding:18px 22px;font-size:14px;line-height:2;color:#333}
+
+/* TOPIC */
+.topic-box{background:#fff;border:1px solid #e0e6ed;border-radius:6px;padding:16px 20px;margin-bottom:12px}
+.topic-label{color:#c8a84b;font-weight:700;font-size:12px;margin-bottom:4px}
+.topic-text{color:#1a2744;font-size:14px;line-height:1.7}
+.flow-step{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.flow-dot{background:#c8a84b;color:#1a2744;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.flow-text{font-size:13px;color:#333;line-height:1.6}
+
+/* QUIZ */
+.quiz-block{background:#fff;border:1px solid #e0e6ed;border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.quiz-q{font-size:14px;font-weight:700;color:#1a2744;margin-bottom:12px;line-height:1.6}
+.quiz-opt{display:block;padding:9px 14px;margin-bottom:6px;border:1.5px solid #dde;border-radius:5px;cursor:pointer;font-size:13px;color:#333;background:#fafbfc;transition:all .2s}
+.quiz-opt:hover{border-color:#1a2744;background:#f0f2f7}
+.quiz-opt.correct{background:#e6f4ea;border-color:#34a853;color:#1a5e2a;font-weight:700}
+.quiz-opt.wrong{background:#fce8e6;border-color:#ea4335;color:#b31412}
+.quiz-opt.reveal-correct{background:#e6f4ea;border-color:#34a853;color:#1a5e2a;font-weight:700}
+.quiz-explain{margin-top:8px;font-size:12px;color:#555;background:#f8f9fc;border-radius:4px;padding:8px 12px;display:none;line-height:1.6}
+.quiz-explain.show{display:block}
+.reset-btn{margin-top:10px;padding:5px 12px;background:none;border:1px solid #ccc;border-radius:4px;font-size:12px;cursor:pointer;color:#666;font-family:'Noto Sans KR',sans-serif}
+.reset-btn:hover{background:#f0f2f7}
+
+/* SUBJECTIVE */
+.subj-block{background:#fff;border:1px solid #e0e6ed;border-radius:8px;padding:18px 20px;margin-bottom:18px}
+.subj-q{font-size:14px;font-weight:700;color:#1a2744;margin-bottom:8px;line-height:1.6}
+.subj-cond{font-size:12px;color:#888;margin-bottom:10px;background:#f8f9fc;padding:6px 10px;border-radius:4px}
+.answer-area{width:100%;min-height:80px;border:1px solid #ccc;border-radius:4px;padding:10px;font-size:13px;font-family:'Noto Sans KR',sans-serif;resize:vertical;margin-bottom:8px}
+.toggle-ans-btn{padding:6px 14px;background:#1a2744;color:#c8a84b;border:none;border-radius:4px;cursor:pointer;font-size:12px;font-family:'Noto Sans KR',sans-serif}
+.model-answer{display:none;margin-top:10px;background:#e6f4ea;border:1px solid #34a853;border-radius:4px;padding:12px;font-size:13px;color:#1a5e2a;line-height:1.7}
+.model-answer.show{display:block}
+
+/* BADGE */
+.badge{background:#c8a84b;color:#1a2744;border-radius:3px;padding:2px 8px;font-size:11px;font-weight:700;margin-left:8px}
+.watermark{text-align:center;color:#aab;font-size:11px;padding:18px 0 10px;border-top:1px solid #e0e6ed;margin-top:30px}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="logo">
+    <div class="brand">에듀케레 영수학원<br>분석지 · Visang-4</div>
+    <div class="sub">고2 영어 독해 분석</div>
+  </div>
+  <div class="passage-list">
+    <button class="passage-btn active" onclick="showPassage(0)"><span class="passage-num">1</span>San Francisco Trip ①</button>
+    <button class="passage-btn" onclick="showPassage(1)"><span class="passage-num">2</span>San Francisco Trip ②</button>
+    <button class="passage-btn" onclick="showPassage(2)"><span class="passage-num">3</span>Yosemite Adventure</button>
+  </div>
+</div>
+<div id="main">
+  <div id="topbar">
+    <div>
+      <div class="title">에듀케레 영수학원의 분석지</div>
+      <div class="subtitle">Visang-4 · 고2 영어 독해 완전분석</div>
+    </div>
+    <span class="badge">에듀케레 영수학원</span>
+  </div>
+<!-- ===== PASSAGE 1 ===== -->
+<div id="passage-0" class="passage-wrap">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab(0,0)">① 전문</button>
+    <button class="tab-btn" onclick="showTab(0,1)">② 문장분석</button>
+    <button class="tab-btn" onclick="showTab(0,2)">③ 핵심단어</button>
+    <button class="tab-btn" onclick="showTab(0,3)">④ 전문해석</button>
+    <button class="tab-btn" onclick="showTab(0,4)">⑤ 주제·요지</button>
+    <button class="tab-btn" onclick="showTab(0,5)">⑥ 변형문제</button>
+  </div>
+
+  <!-- TAB 0: 전문 -->
+  <div class="tab-content active" id="p0-tab0">
+    <div class="sec-header">전문 — San Francisco Trip ①</div>
+    <div class="passage-box">
+      A month ago, I flew to San Francisco, feeling excited and a little scared that I was traveling without my parents. My only companions would be my best friend, Dan, and my wheelchair. I wasn't sure what kinds of challenges we would face, but Dan assured me that we would be the coolest travelers in Northern California. When we finally landed in San Francisco, the Golden Gate City, Dan shouted, "Let's get rolling!"<br><br>
+      Known for its rolling hills, the city has an extensive public transportation system. I was disappointed to find out that the historic cable cars, which I had been looking forward to riding, do not accommodate wheelchair users. Therefore, we decided to take a city tour bus with wheelchair access. When Dan and I got on the bus, the friendly driver welcomed us aboard, and we were off.
+    </div>
+  </div>
+
+  <!-- TAB 1: 문장분석 -->
+  <div class="tab-content" id="p0-tab1">
+    <div class="sec-header">문장분석</div>
+
+    <!-- S1 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">①</span>A month ago, I flew to San Francisco, feeling excited and a little scared that I was traveling without my parents.</div>
+      <div class="sent-slash">
+        A month ago, / I flew to San Francisco, / feeling excited and a little scared / that I was traveling without my parents.<br>
+        <div class="slash-kor">한 달 전, / 나는 샌프란시스코로 날아갔다, / 신나고 약간 두렵다고 느끼면서 / 내가 부모님 없이 여행하고 있다는 것에.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 분사구문 (동시동작)</span><br><span class="gex">▶ feeling excited and a little scared</span><br><span class="gpt">★ 주절의 동사(flew)와 동시에 일어나는 상황. 주어 일치 확인 → 수능 어법 빈출</span></div>
+      <div class="gram-item"><span class="gname">◆ that절 (동격/감정의 원인)</span><br><span class="gex">▶ scared that I was traveling without my parents</span><br><span class="gpt">★ 형용사 뒤 that절 → 감정 형용사(scared, glad, happy 등) + that 구문 확인</span></div>
+      <div class="gram-item"><span class="gname">◆ 과거진행형</span><br><span class="gex">▶ I was traveling</span><br><span class="gpt">★ that절 내 시제 일치 (주절 과거 → 종속절 과거진행)</span></div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">②</span>My only companions would be my best friend, Dan, and my wheelchair.</div>
+      <div class="sent-slash">
+        My only companions / would be / my best friend, Dan, / and my wheelchair.<br>
+        <div class="slash-kor">나의 유일한 동반자들은 / ~일 것이었다 / 나의 가장 친한 친구 Dan, / 그리고 나의 휠체어.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ would (과거의 예정/의지)</span><br><span class="gex">▶ would be my best friend, Dan, and my wheelchair</span><br><span class="gpt">★ 과거 시점에서 미래를 표현하는 would. will의 과거형으로 수능 빈출</span></div>
+      <div class="gram-item"><span class="gname">◆ 동격 (Appositive)</span><br><span class="gex">▶ my best friend, Dan</span><br><span class="gpt">★ Dan이 my best friend를 부연 설명. 쉼표로 연결된 동격 구문</span></div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">③</span>I wasn't sure what kinds of challenges we would face, but Dan assured me that we would be the coolest travelers in Northern California.</div>
+      <div class="sent-slash">
+        I wasn't sure / what kinds of challenges we would face, / but Dan assured me / that we would be the coolest travelers / in Northern California.<br>
+        <div class="slash-kor">나는 확신할 수 없었다 / 우리가 어떤 종류의 도전들을 직면하게 될지, / 하지만 Dan은 나를 확신시켰다 / 우리가 가장 멋진 여행자들이 될 것이라고 / 노던 캘리포니아에서.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 간접의문문</span><br><span class="gex">▶ what kinds of challenges we would face</span><br><span class="gpt">★ 의문사 + 주어 + 동사 어순. sure 뒤 목적어절로 쓰임 → 어법 문제 빈출</span></div>
+      <div class="gram-item"><span class="gname">◆ assure + 목적어 + that절</span><br><span class="gex">▶ Dan assured me that we would be ~</span><br><span class="gpt">★ assure는 5형식처럼 쓰임: assure + 사람 + that절 구조 암기</span></div>
+      <div class="gram-item"><span class="gname">◆ 최상급 (the + 최상급)</span><br><span class="gex">▶ the coolest travelers</span><br><span class="gpt">★ cool → cooler → the coolest. 최상급 표현과 비교 구문 수능 필수</span></div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">④</span>When we finally landed in San Francisco, the Golden Gate City, Dan shouted, "Let's get rolling!"</div>
+      <div class="sent-slash">
+        When we finally landed / in San Francisco, the Golden Gate City, / Dan shouted, / "Let's get rolling!"<br>
+        <div class="slash-kor">우리가 마침내 착륙했을 때 / 샌프란시스코, 골든 게이트 시티에 / Dan이 외쳤다, / "출발하자!"</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 동격 (도시 별명)</span><br><span class="gex">▶ San Francisco, the Golden Gate City</span><br><span class="gpt">★ 고유명사의 별명/부연 설명을 쉼표 동격으로 표현</span></div>
+      <div class="gram-item"><span class="gname">◆ Let's (청유문)</span><br><span class="gex">▶ Let's get rolling!</span><br><span class="gpt">★ Let's + 동사원형. get rolling은 중의적 표현 (출발/굴러가자) — 문맥 이해 문제 가능</span></div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑤</span>Known for its rolling hills, the city has an extensive public transportation system.</div>
+      <div class="sent-slash">
+        Known for its rolling hills, / the city has / an extensive public transportation system.<br>
+        <div class="slash-kor">기복 있는 언덕들로 유명한, / 그 도시는 가지고 있다 / 광범위한 대중교통 시스템을.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 과거분사구문 (수동 의미)</span><br><span class="gex">▶ Known for its rolling hills</span><br><span class="gpt">★ Being known → Known 생략 형태. 주어(the city)와 수동 관계 확인 → 어법 핵심</span></div>
+      <div class="gram-item"><span class="gname">◆ extensive (형용사)</span><br><span class="gex">▶ an extensive public transportation system</span><br><span class="gpt">★ extensive(광범위한) vs intensive(집중적인) 구분 — 어휘 선택 문제 빈출</span></div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑥</span>I was disappointed to find out that the historic cable cars, which I had been looking forward to riding, do not accommodate wheelchair users.</div>
+      <div class="sent-slash">
+        I was disappointed / to find out / that the historic cable cars, / which I had been looking forward to riding, / do not accommodate wheelchair users.<br>
+        <div class="slash-kor">나는 실망했다 / 알게 되어서 / 역사적인 케이블카들이, / 내가 타기를 고대해 왔던, / 휠체어 이용자들을 수용하지 않는다는 것을.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ be disappointed to-V</span><br><span class="gex">▶ I was disappointed to find out</span><br><span class="gpt">★ 감정형용사 + to부정사 (원인). disappointed/excited/happy + to-V 구조</span></div>
+      <div class="gram-item"><span class="gname">◆ 관계대명사 계속적 용법</span><br><span class="gex">▶ which I had been looking forward to riding</span><br><span class="gpt">★ which는 cable cars를 선행사로 받음. look forward to -ing: 전치사 to 뒤 동명사 필수</span></div>
+      <div class="gram-item"><span class="gname">◆ 과거완료진행형</span><br><span class="gex">▶ I had been looking forward to riding</span><br><span class="gpt">★ had been + -ing: 과거 이전부터 계속된 동작 강조 → 시제 문제 빈출</span></div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑦</span>Therefore, we decided to take a city tour bus with wheelchair access.</div>
+      <div class="sent-slash">
+        Therefore, / we decided / to take a city tour bus / with wheelchair access.<br>
+        <div class="slash-kor">따라서, / 우리는 결정했다 / 시티 투어 버스를 타기로 / 휠체어 접근성이 있는.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ decide to-V (목적어로 to부정사)</span><br><span class="gex">▶ decided to take</span><br><span class="gpt">★ decide는 to부정사만 목적어로 취함. decide –ing (×) → 수능 빈출 어법</span></div>
+      <div class="gram-item"><span class="gname">◆ 전치사구 수식 (with + 명사)</span><br><span class="gex">▶ with wheelchair access</span><br><span class="gpt">★ with + 명사 → 명사구를 수식하는 전치사구. access는 불가산 명사</span></div>
+    </div>
+
+    <!-- S8 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑧</span>When Dan and I got on the bus, the friendly driver welcomed us aboard, and we were off.</div>
+      <div class="sent-slash">
+        When Dan and I got on the bus, / the friendly driver welcomed us aboard, / and we were off.<br>
+        <div class="slash-kor">Dan과 내가 버스에 탔을 때, / 친절한 운전사가 우리를 환영했다, / 그리고 우리는 출발했다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ get on (구동사)</span><br><span class="gex">▶ got on the bus</span><br><span class="gpt">★ get on (타다) ↔ get off (내리다). board the bus와 동의</span></div>
+      <div class="gram-item"><span class="gname">◆ be off (관용표현)</span><br><span class="gex">▶ we were off</span><br><span class="gpt">★ be off = 출발하다/떠나다. 구어체 관용 표현 → 내용 파악 문제 가능</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 핵심단어 -->
+  <div class="tab-content" id="p0-tab2">
+    <div class="sec-header">핵심단어 및 표현</div>
+    <div class="vocab-item"><span class="vocab-word">companion</span><span class="vocab-pos">n.</span><span class="vocab-meaning">동반자, 친구</span><span class="vocab-deriv">accompany (v.), companionship (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">wheelchair</span><span class="vocab-pos">n.</span><span class="vocab-meaning">휠체어</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">challenge</span><span class="vocab-pos">n./v.</span><span class="vocab-meaning">도전, 어려움 / 도전하다</span><span class="vocab-deriv">challenging (adj.), challenger (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">assure</span><span class="vocab-pos">v.</span><span class="vocab-meaning">확신시키다, 장담하다</span><span class="vocab-deriv">assurance (n.), assured (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">extensive</span><span class="vocab-pos">adj.</span><span class="vocab-meaning">광범위한, 대규모의</span><span class="vocab-deriv">extend (v.), extension (n.), extensively (adv.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">historic</span><span class="vocab-pos">adj.</span><span class="vocab-meaning">역사적인, 역사적으로 중요한</span><span class="vocab-deriv">history (n.), historical (adj.), historically (adv.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">accommodate</span><span class="vocab-pos">v.</span><span class="vocab-meaning">수용하다, 편의를 제공하다</span><span class="vocab-deriv">accommodation (n.), accommodating (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">access</span><span class="vocab-pos">n./v.</span><span class="vocab-meaning">접근(성) / 접근하다</span><span class="vocab-deriv">accessible (adj.), accessibility (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">look forward to -ing</span><span class="vocab-pos">phr.</span><span class="vocab-meaning">~하기를 고대하다</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">board</span><span class="vocab-pos">v.</span><span class="vocab-meaning">(탈것에) 탑승하다</span><span class="vocab-deriv">aboard (adv./prep.), boarding (n.)</span></div>
+  </div>
+
+  <!-- TAB 3: 전문해석 -->
+  <div class="tab-content" id="p0-tab3">
+    <div class="sec-header">전문해석</div>
+    <div class="trans-box">
+      한 달 전, 나는 부모님 없이 혼자 여행한다는 사실에 설레면서도 약간 두려운 마음으로 샌프란시스코행 비행기에 올랐다. 나의 유일한 동반자는 가장 친한 친구 Dan과 나의 휠체어뿐이었다. 어떤 어려움에 부딪힐지 알 수 없었지만, Dan은 우리가 노던 캘리포니아에서 가장 멋진 여행자가 될 거라고 나를 안심시켰다. 마침내 '골든 게이트 시티' 샌프란시스코에 도착하자, Dan은 "출발하자!"라고 외쳤다.<br><br>
+      완만한 언덕들로 유명한 이 도시에는 광범위한 대중교통 시스템이 갖추어져 있다. 그런데 그토록 기대했던 역사적인 케이블카가 휠체어 이용자를 위한 편의를 제공하지 않는다는 사실을 알고 실망했다. 그래서 우리는 휠체어 접근이 가능한 시티 투어 버스를 타기로 결정했다. Dan과 내가 버스에 오르자 친절한 운전사가 환영 인사를 건네었고, 우리의 여정이 시작되었다.
+    </div>
+  </div>
+
+  <!-- TAB 4: 주제·요지 -->
+  <div class="tab-content" id="p0-tab4">
+    <div class="sec-header">주제 · 요지 · 구조</div>
+    <div class="topic-box"><div class="topic-label">주 제</div><div class="topic-text">휠체어 여행자의 샌프란시스코 첫날 도전과 적응</div></div>
+    <div class="topic-box"><div class="topic-label">요 지</div><div class="topic-text">장애가 있는 화자가 친구 Dan과 함께 샌프란시스코를 여행하며, 케이블카 이용 불가라는 예상치 못한 장벽을 극복하고 시티 투어 버스로 여정을 이어간다.</div></div>
+    <div class="topic-box">
+      <div class="topic-label">구조 흐름</div>
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-text"><b>도입:</b> 부모님 없이 떠나는 첫 여행 — 설렘과 두려움 속 샌프란시스코 도착</div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-text"><b>전개:</b> 케이블카의 휠체어 접근 불가 → 실망</div></div>
+      <div class="flow-step"><div class="flow-dot">3</div><div class="flow-text"><b>해결:</b> 휠체어 접근 가능한 시티 투어 버스 선택 → 여정 시작</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: 변형문제 -->
+  <div class="tab-content" id="p0-tab5">
+    <div class="sec-header">변형문제 · 서술형</div>
+
+    <!-- Q1 주제추론 -->
+    <div class="quiz-block" id="p0q1">
+      <div class="quiz-q">1. 다음 글의 주제로 가장 적절한 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q1',false)">① 샌프란시스코의 역사적 관광 명소 소개</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q1',true)">② 휠체어 여행자의 이동 장벽 극복과 적응 과정</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q1',false)">③ 대중교통 시스템의 발전 방향</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q1',false)">④ 친구와의 여행이 주는 심리적 이점</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q1',false)">⑤ 미국 서부 여행지 선택 시 고려 사항</div>
+      <div class="quiz-explain" id="p0q1-exp">② 글 전체가 휠체어 사용자인 화자가 케이블카 이용 불가라는 장벽을 만나 시티 투어 버스로 대안을 찾는 과정을 서술합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p0q1')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q2 빈칸추론 -->
+    <div class="quiz-block" id="p0q2">
+      <div class="quiz-q">2. 다음 빈칸에 들어갈 말로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">I was disappointed to find out that the historic cable cars do not ________ wheelchair users.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q2',false)">① inspire</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q2',true)">② accommodate</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q2',false)">③ entertain</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q2',false)">④ transport</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q2',false)">⑤ assist</div>
+      <div class="quiz-explain" id="p0q2-exp">② accommodate는 '수용하다, 편의를 제공하다'는 뜻으로, 케이블카가 휠체어 이용자를 위한 편의를 제공하지 않는다는 문맥에 적합합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p0q2')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q3 어법오류 -->
+    <div class="quiz-block" id="p0q3">
+      <div class="quiz-q">3. 다음 밑줄 친 부분 중 어법상 틀린 것은?<br><br>
+        <span style="color:#333">I was disappointed <u>①to find</u> out that the historic cable cars, <u>②which</u> I had been looking forward to <u>③riding</u>, do not accommodate wheelchair users. Therefore, we decided <u>④to take</u> a city tour bus <u>⑤accommodating</u> wheelchair access.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q3',false)">① to find</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q3',false)">② which</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q3',false)">③ riding</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q3',false)">④ to take</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q3',true)">⑤ accommodating</div>
+      <div class="quiz-explain" id="p0q3-exp">⑤ "with wheelchair access"가 올바른 표현입니다. accommodating은 동사처럼 쓰여 문법적으로 어색하며, 전치사구 'with + 명사'가 자연스럽습니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p0q3')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q4 내용불일치 -->
+    <div class="quiz-block" id="p0q4">
+      <div class="quiz-q">4. 본문 내용과 일치하지 않는 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q4',false)">① 화자는 부모님 없이 여행했다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q4',false)">② Dan은 화자의 가장 친한 친구이다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q4',true)">③ 화자는 케이블카를 탔다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q4',false)">④ 케이블카는 역사적인 교통수단이다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q4',false)">⑤ 화자는 시티 투어 버스를 이용했다.</div>
+      <div class="quiz-explain" id="p0q4-exp">③ 화자는 케이블카가 휠체어를 수용하지 않아 타지 못했고, 대신 시티 투어 버스를 이용했습니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p0q4')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q5 글의순서 -->
+    <div class="quiz-block" id="p0q5">
+      <div class="quiz-q">5. 주어진 문장 다음에 이어질 글의 순서로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">A month ago, I flew to San Francisco, feeling excited and a little scared.</span><br><br>
+        (A) Known for its rolling hills, the city has an extensive public transportation system. I was disappointed to find out that the historic cable cars do not accommodate wheelchair users.<br>
+        (B) When we finally landed in San Francisco, Dan shouted, "Let's get rolling!" My only companions would be Dan and my wheelchair.<br>
+        (C) Therefore, we decided to take a city tour bus with wheelchair access, and the friendly driver welcomed us aboard.
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q5',false)">① (A)-(B)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q5',false)">② (A)-(C)-(B)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q5',true)">③ (B)-(A)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q5',false)">④ (C)-(A)-(B)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p0q5',false)">⑤ (C)-(B)-(A)</div>
+      <div class="quiz-explain" id="p0q5-exp">③ 도착(B) → 교통수단 탐색과 실망(A) → 대안 선택 및 출발(C)의 흐름이 자연스럽습니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p0q5')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- 서술형 1 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 1</div>
+      <div class="subj-q">다음 빈칸을 채워 글의 핵심 내용을 완성하시오.</div>
+      <div class="subj-cond">조건: 본문에서 찾아 각각 1단어씩 쓸 것</div>
+      <p style="font-size:14px;color:#333;margin-bottom:12px;font-style:italic;">The writer was disappointed because the cable cars did not ________ wheelchair users, so they chose a bus with wheelchair ________.</p>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">accommodate / access</div>
+    </div>
+
+    <!-- 서술형 2 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 2</div>
+      <div class="subj-q">화자가 케이블카 대신 시티 투어 버스를 선택한 이유를 영어로 서술하시오.</div>
+      <div class="subj-cond">조건: 완전한 영어 문장으로, 20단어 내외로 쓸 것</div>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">The writer chose the city tour bus because the historic cable cars did not accommodate wheelchair users, unlike the bus which had wheelchair access.</div>
+    </div>
+  </div>
+</div>
+<!-- ===== PASSAGE 2 ===== -->
+<div id="passage-1" class="passage-wrap" style="display:none">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab(1,0)">① 전문</button>
+    <button class="tab-btn" onclick="showTab(1,1)">② 문장분석</button>
+    <button class="tab-btn" onclick="showTab(1,2)">③ 핵심단어</button>
+    <button class="tab-btn" onclick="showTab(1,3)">④ 전문해석</button>
+    <button class="tab-btn" onclick="showTab(1,4)">⑤ 주제·요지</button>
+    <button class="tab-btn" onclick="showTab(1,5)">⑥ 변형문제</button>
+  </div>
+
+  <!-- TAB 0: 전문 -->
+  <div class="tab-content active" id="p1-tab0">
+    <div class="sec-header">전문 — San Francisco Trip ②</div>
+    <div class="passage-box">
+      Fisherman's Wharf is popular for its pretty shops and seafood restaurants. We were hungry, but it took almost an hour for us to look around and decide what to eat for lunch. We chose to eat a roasted crab and clam chowder soup. The sea lions peacefully lying on the floats near the pier looked like melting chocolate. They didn't smell pleasant up close, yet their cuteness delayed our visit to the Golden Gate Bridge, the famous spot that appears in most movies and TV shows filmed in San Francisco. We took a cruise, enjoying the view of the city. As we passed the bridge, the summer breeze blew slowly, and we watched the beautiful sunset.<br><br>
+      The next day, we traveled to Yosemite National Park, a place four hours away from San Francisco and about five times bigger than Seoul. The park is famous for Northern California's natural scenery of grand waterfalls, valleys, and countless forests. Dan's uncle Roy, who lives in San Francisco, kindly gave us a ride to the park. While heading east in his car, we saw the scenery gradually changing from city to suburb, to forest, and finally, to mountain. By lunchtime, we arrived at the park, and each of us had a giant hamburger to fuel up for a hike.<br><br>
+      While exploring a trail in Yosemite, we stopped frequently to appreciate the fresh air blowing through the giant sequoias. We passed some famous trees like the Grizzly Giant, which is about 63.7 meters tall and is almost 3,000 years old. It was massive, and I felt quite small in comparison.
+    </div>
+  </div>
+
+  <!-- TAB 1: 문장분석 -->
+  <div class="tab-content" id="p1-tab1">
+    <div class="sec-header">문장분석</div>
+
+    <!-- S1 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">①</span>Fisherman's Wharf is popular for its pretty shops and seafood restaurants.</div>
+      <div class="sent-slash">
+        Fisherman's Wharf / is popular / for its pretty shops and seafood restaurants.<br>
+        <div class="slash-kor">피셔맨스 워프는 / 유명하다 / 예쁜 상점들과 해산물 식당들로.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ be popular for (전치사 for)</span><br><span class="gex">▶ is popular for its pretty shops</span><br><span class="gpt">★ popular for(~로 유명한) vs popular with(~에게 인기 있는) 구분 — 수능 어휘 빈출</span></div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">②</span>We were hungry, but it took almost an hour for us to look around and decide what to eat for lunch.</div>
+      <div class="sent-slash">
+        We were hungry, / but it took almost an hour / for us to look around / and decide what to eat for lunch.<br>
+        <div class="slash-kor">우리는 배가 고팠다, / 하지만 거의 한 시간이 걸렸다 / 우리가 둘러보고 / 점심으로 무엇을 먹을지 결정하는 데.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ It takes + 시간 + for A to-V</span><br><span class="gex">▶ it took almost an hour for us to look around</span><br><span class="gpt">★ 가주어 it / for us = 의미상 주어 / to-V = 진주어 구조 → 수능 필수 구문</span></div>
+      <div class="gram-item"><span class="gname">◆ 간접의문문 (의문사 + to-V)</span><br><span class="gex">▶ decide what to eat for lunch</span><br><span class="gpt">★ what to eat = what we should eat. 의문사 + to부정사 구조 암기</span></div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">③</span>We chose to eat a roasted crab and clam chowder soup.</div>
+      <div class="sent-slash">
+        We chose / to eat / a roasted crab and clam chowder soup.<br>
+        <div class="slash-kor">우리는 선택했다 / 먹기로 / 구운 게와 클램 차우더 수프를.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ choose to-V (목적어로 to부정사)</span><br><span class="gex">▶ chose to eat</span><br><span class="gpt">★ choose는 to부정사를 목적어로 취함. choose –ing (×)</span></div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">④</span>The sea lions peacefully lying on the floats near the pier looked like melting chocolate.</div>
+      <div class="sent-slash">
+        The sea lions / peacefully lying on the floats near the pier / looked like melting chocolate.<br>
+        <div class="slash-kor">바다사자들은 / 부두 근처 부표 위에 평화롭게 누워 있는 / 녹는 초콜릿처럼 보였다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 현재분사구 (후위 수식)</span><br><span class="gex">▶ peacefully lying on the floats near the pier</span><br><span class="gpt">★ 현재분사가 명사(sea lions)를 후위 수식. lying = which were lying → 관계사절로 환원 가능</span></div>
+      <div class="gram-item"><span class="gname">◆ look like + 명사 (감각동사)</span><br><span class="gex">▶ looked like melting chocolate</span><br><span class="gpt">★ look like + 명사 / look + 형용사 구분. melting chocolate = 명사구</span></div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑤</span>They didn't smell pleasant up close, yet their cuteness delayed our visit to the Golden Gate Bridge, the famous spot that appears in most movies and TV shows filmed in San Francisco.</div>
+      <div class="sent-slash">
+        They didn't smell pleasant up close, / yet their cuteness / delayed our visit / to the Golden Gate Bridge, / the famous spot / that appears in most movies and TV shows / filmed in San Francisco.<br>
+        <div class="slash-kor">가까이서 좋은 냄새는 나지 않았지만, / 그들의 귀여움이 / 우리의 방문을 미루었다 / 골든 게이트 브릿지로의, / 유명한 장소인 / 대부분의 영화와 TV 쇼에 등장하는 / 샌프란시스코에서 촬영된.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ smell + 형용사 (감각동사)</span><br><span class="gex">▶ didn't smell pleasant</span><br><span class="gpt">★ 감각동사(smell, look, taste, feel) + 형용사. smell pleasantly (×) → 어법 핵심</span></div>
+      <div class="gram-item"><span class="gname">◆ 관계대명사 that (제한적 용법)</span><br><span class="gex">▶ the famous spot that appears in most movies</span><br><span class="gpt">★ that은 사물 선행사에 사용. 앞에 콤마 없음 → 제한적 용법</span></div>
+      <div class="gram-item"><span class="gname">◆ 과거분사구 (후위 수식, 수동)</span><br><span class="gex">▶ TV shows filmed in San Francisco</span><br><span class="gpt">★ filmed = which were filmed. 수동 의미의 과거분사가 명사를 후위 수식</span></div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑥</span>We took a cruise, enjoying the view of the city.</div>
+      <div class="sent-slash">
+        We took a cruise, / enjoying the view of the city.<br>
+        <div class="slash-kor">우리는 크루즈를 탔다, / 도시의 경치를 즐기면서.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 분사구문 (동시동작)</span><br><span class="gex">▶ enjoying the view of the city</span><br><span class="gpt">★ 주절과 동시에 일어나는 동작. = while we enjoyed the view</span></div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑦</span>As we passed the bridge, the summer breeze blew slowly, and we watched the beautiful sunset.</div>
+      <div class="sent-slash">
+        As we passed the bridge, / the summer breeze blew slowly, / and we watched the beautiful sunset.<br>
+        <div class="slash-kor">우리가 다리를 지날 때, / 여름 바람이 천천히 불었고, / 우리는 아름다운 석양을 바라보았다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 접속사 as (시간: ~할 때)</span><br><span class="gex">▶ As we passed the bridge</span><br><span class="gpt">★ as는 시간/이유/비례 등 다양한 의미. 여기서는 시간(~할 때/~하면서)</span></div>
+    </div>
+
+    <!-- S8 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑧</span>The next day, we traveled to Yosemite National Park, a place four hours away from San Francisco and about five times bigger than Seoul.</div>
+      <div class="sent-slash">
+        The next day, / we traveled to Yosemite National Park, / a place four hours away from San Francisco / and about five times bigger than Seoul.<br>
+        <div class="slash-kor">다음 날, / 우리는 요세미티 국립공원으로 이동했다, / 샌프란시스코에서 4시간 떨어진 곳으로 / 서울보다 약 5배 더 큰.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 동격 (명사 + 동격명사구)</span><br><span class="gex">▶ Yosemite National Park, a place four hours away</span><br><span class="gpt">★ a place ~ 가 Yosemite를 부연 설명하는 동격구</span></div>
+      <div class="gram-item"><span class="gname">◆ 배수사 비교 (배수 + times + 비교급)</span><br><span class="gex">▶ about five times bigger than Seoul</span><br><span class="gpt">★ 배수 표현: N times + 비교급 + than. five times as big as도 가능 → 수능 어법 빈출</span></div>
+    </div>
+
+    <!-- S9 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑨</span>The park is famous for Northern California's natural scenery of grand waterfalls, valleys, and countless forests.</div>
+      <div class="sent-slash">
+        The park is famous / for Northern California's natural scenery / of grand waterfalls, valleys, and countless forests.<br>
+        <div class="slash-kor">그 공원은 유명하다 / 노던 캘리포니아의 자연 경관으로 / 웅장한 폭포, 계곡, 그리고 수많은 숲의.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ be famous for</span><br><span class="gex">▶ is famous for natural scenery</span><br><span class="gpt">★ famous for(~으로 유명한) — be known for와 동의 표현. 수능 빈출 어구</span></div>
+    </div>
+
+    <!-- S10 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑩</span>Dan's uncle Roy, who lives in San Francisco, kindly gave us a ride to the park.</div>
+      <div class="sent-slash">
+        Dan's uncle Roy, / who lives in San Francisco, / kindly gave us a ride to the park.<br>
+        <div class="slash-kor">Dan의 삼촌 Roy가, / 샌프란시스코에 사는, / 친절하게 공원까지 태워다 주었다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 관계대명사 계속적 용법 (who)</span><br><span class="gex">▶ who lives in San Francisco</span><br><span class="gpt">★ 선행사 Roy에 대한 추가 정보 제공. 쉼표 + who → 계속적 용법</span></div>
+      <div class="gram-item"><span class="gname">◆ give + 간접목적어 + 직접목적어 (4형식)</span><br><span class="gex">▶ gave us a ride</span><br><span class="gpt">★ give us a ride = give a ride to us. 4형식 → 3형식 전환 가능</span></div>
+    </div>
+
+    <!-- S11 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑪</span>While heading east in his car, we saw the scenery gradually changing from city to suburb, to forest, and finally, to mountain.</div>
+      <div class="sent-slash">
+        While heading east in his car, / we saw the scenery / gradually changing / from city to suburb, to forest, and finally, to mountain.<br>
+        <div class="slash-kor">그의 차를 타고 동쪽으로 향하는 동안, / 우리는 경치가 / 점점 변해가는 것을 보았다 / 도시에서 교외로, 숲으로, 그리고 마침내 산으로.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 분사구문 (접속사 + -ing)</span><br><span class="gex">▶ While heading east in his car</span><br><span class="gpt">★ While we were heading → While heading. 접속사 생략 + 주어 생략 분사구문</span></div>
+      <div class="gram-item"><span class="gname">◆ 지각동사 + 목적어 + 분사 (5형식)</span><br><span class="gex">▶ saw the scenery gradually changing</span><br><span class="gpt">★ 지각동사(see) + 목적어 + 현재분사 → 진행 중인 동작 강조. saw the scenery change도 가능</span></div>
+    </div>
+
+    <!-- S12 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑫</span>By lunchtime, we arrived at the park, and each of us had a giant hamburger to fuel up for a hike.</div>
+      <div class="sent-slash">
+        By lunchtime, / we arrived at the park, / and each of us had / a giant hamburger / to fuel up for a hike.<br>
+        <div class="slash-kor">점심 무렵, / 우리는 공원에 도착했고, / 우리 각자는 먹었다 / 큰 햄버거를 / 하이킹을 위해 에너지를 충전하려고.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ to부정사 (목적: ~하기 위해)</span><br><span class="gex">▶ to fuel up for a hike</span><br><span class="gpt">★ to부정사의 부사적 용법(목적). in order to fuel up으로 환원 가능</span></div>
+      <div class="gram-item"><span class="gname">◆ each of + 복수명사</span><br><span class="gex">▶ each of us</span><br><span class="gpt">★ each of us → 단수 취급. each of us had (○) / each of us have (×)</span></div>
+    </div>
+
+    <!-- S13 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑬</span>While exploring a trail in Yosemite, we stopped frequently to appreciate the fresh air blowing through the giant sequoias.</div>
+      <div class="sent-slash">
+        While exploring a trail in Yosemite, / we stopped frequently / to appreciate the fresh air / blowing through the giant sequoias.<br>
+        <div class="slash-kor">요세미티에서 산책로를 탐험하는 동안, / 우리는 자주 멈췄다 / 신선한 공기를 감상하기 위해 / 거대한 세쿼이아들 사이로 부는.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ stop + to-V (멈추고 ~하다)</span><br><span class="gex">▶ stopped frequently to appreciate</span><br><span class="gpt">★ stop to-V(멈추고 ~하기 위해) vs stop -ing(~하는 것을 멈추다) → 수능 최빈출 어법</span></div>
+      <div class="gram-item"><span class="gname">◆ 현재분사구 (후위 수식)</span><br><span class="gex">▶ the fresh air blowing through the giant sequoias</span><br><span class="gpt">★ blowing이 fresh air를 수식. = the fresh air that blows through ~</span></div>
+    </div>
+
+    <!-- S14 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑭</span>We passed some famous trees like the Grizzly Giant, which is about 63.7 meters tall and is almost 3,000 years old.</div>
+      <div class="sent-slash">
+        We passed some famous trees / like the Grizzly Giant, / which is about 63.7 meters tall / and is almost 3,000 years old.<br>
+        <div class="slash-kor">우리는 몇몇 유명한 나무들을 지나쳤다 / 그리즐리 자이언트 같은, / 높이가 약 63.7미터이고 / 거의 3,000년 된.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 관계대명사 계속적 용법 (which)</span><br><span class="gex">▶ the Grizzly Giant, which is about 63.7 meters tall</span><br><span class="gpt">★ 쉼표 + which → 선행사(Grizzly Giant)에 대한 추가 정보 제공</span></div>
+      <div class="gram-item"><span class="gname">◆ like (전치사: ~같은)</span><br><span class="gex">▶ trees like the Grizzly Giant</span><br><span class="gpt">★ like = such as = for example. such as와 구별 주의</span></div>
+    </div>
+
+    <!-- S15 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑮</span>It was massive, and I felt quite small in comparison.</div>
+      <div class="sent-slash">
+        It was massive, / and I felt quite small / in comparison.<br>
+        <div class="slash-kor">그것은 거대했다, / 그리고 나는 꽤 작게 느껴졌다 / 비교해보면.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ feel + 형용사 (감각동사)</span><br><span class="gex">▶ I felt quite small</span><br><span class="gpt">★ 감각동사 feel + 형용사. feel small (○) / feel small-ly (×)</span></div>
+      <div class="gram-item"><span class="gname">◆ in comparison (부사구)</span><br><span class="gex">▶ felt quite small in comparison</span><br><span class="gpt">★ in comparison (= by comparison): 비교해서. 비교 표현 관련 어구 정리 필수</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 핵심단어 -->
+  <div class="tab-content" id="p1-tab2">
+    <div class="sec-header">핵심단어 및 표현</div>
+    <div class="vocab-item"><span class="vocab-word">seafood</span><span class="vocab-pos">n.</span><span class="vocab-meaning">해산물</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">peacefully</span><span class="vocab-pos">adv.</span><span class="vocab-meaning">평화롭게</span><span class="vocab-deriv">peaceful (adj.), peace (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">pier</span><span class="vocab-pos">n.</span><span class="vocab-meaning">부두, 선착장</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">delay</span><span class="vocab-pos">v./n.</span><span class="vocab-meaning">미루다, 지연시키다 / 지연</span><span class="vocab-deriv">delayed (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">scenery</span><span class="vocab-pos">n.</span><span class="vocab-meaning">경치, 풍경</span><span class="vocab-deriv">scenic (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">gradually</span><span class="vocab-pos">adv.</span><span class="vocab-meaning">점차적으로</span><span class="vocab-deriv">gradual (adj.), gradualness (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">fuel up</span><span class="vocab-pos">phr.</span><span class="vocab-meaning">연료(에너지)를 충전하다</span><span class="vocab-deriv">fuel (n./v.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">frequently</span><span class="vocab-pos">adv.</span><span class="vocab-meaning">자주, 빈번히</span><span class="vocab-deriv">frequent (adj.), frequency (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">appreciate</span><span class="vocab-pos">v.</span><span class="vocab-meaning">감상하다, 감사하다</span><span class="vocab-deriv">appreciation (n.), appreciative (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">sequoia</span><span class="vocab-pos">n.</span><span class="vocab-meaning">세쿼이아 (거대 나무)</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">massive</span><span class="vocab-pos">adj.</span><span class="vocab-meaning">거대한, 육중한</span><span class="vocab-deriv">massively (adv.), mass (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">in comparison</span><span class="vocab-pos">phr.</span><span class="vocab-meaning">비교해서, 그에 비해</span><span class="vocab-deriv">compare (v.), comparative (adj.)</span></div>
+  </div>
+
+  <!-- TAB 3: 전문해석 -->
+  <div class="tab-content" id="p1-tab3">
+    <div class="sec-header">전문해석</div>
+    <div class="trans-box">
+      피셔맨스 워프는 예쁜 상점들과 해산물 식당들로 유명한 곳이다. 우리는 배가 고팠지만, 돌아다니며 점심 메뉴를 정하는 데만 거의 한 시간이 걸렸다. 결국 구운 게와 클램 차우더 수프를 먹기로 했다. 부두 근처 부표 위에 평화롭게 드러누운 바다사자들은 마치 녹는 초콜릿처럼 보였다. 가까이서 냄새는 좋지 않았지만, 그들의 귀여움에 빠져 샌프란시스코를 배경으로 한 영화와 TV 프로그램에 단골로 등장하는 명소인 골든 게이트 브릿지 방문이 늦어지고 말았다. 우리는 크루즈를 타고 도심 경관을 감상했다. 다리를 지나는 동안 여름 바람이 살며시 불어왔고, 우리는 아름다운 석양을 바라보았다.<br><br>
+      다음 날에는 샌프란시스코에서 차로 4시간 거리에, 서울의 약 5배 크기를 자랑하는 요세미티 국립공원으로 향했다. 이 공원은 웅장한 폭포와 계곡, 울창한 숲으로 이루어진 노던 캘리포니아의 자연 경관으로 유명하다. 샌프란시스코에 사는 Dan의 삼촌 Roy가 친절하게도 공원까지 태워다 주었다. 차를 타고 동쪽으로 달리는 동안, 도시에서 교외로, 숲으로, 그리고 마침내 산으로 풍경이 서서히 변해가는 것을 볼 수 있었다. 점심 무렵 공원에 도착한 우리는 하이킹에 대비해 에너지를 충전하려고 큼지막한 햄버거를 한 개씩 먹었다.<br><br>
+      요세미티의 산책로를 탐험하는 동안 우리는 거대한 세쿼이아 사이로 부는 신선한 공기를 만끽하며 자주 걸음을 멈추었다. 높이 약 63.7미터, 수령 거의 3,000년에 달하는 그리즐리 자이언트를 비롯해 유명한 나무들 몇 그루를 지나쳤다. 그 나무는 실로 거대했고, 옆에 서니 나 자신이 몹시 작게 느껴졌다.
+    </div>
+  </div>
+
+  <!-- TAB 4: 주제·요지 -->
+  <div class="tab-content" id="p1-tab4">
+    <div class="sec-header">주제 · 요지 · 구조</div>
+    <div class="topic-box"><div class="topic-label">주 제</div><div class="topic-text">피셔맨스 워프 관광과 요세미티 국립공원으로의 여정</div></div>
+    <div class="topic-box"><div class="topic-label">요 지</div><div class="topic-text">화자 일행은 샌프란시스코의 명소를 즐기고 석양을 감상한 뒤, 다음 날 웅장한 자연을 품은 요세미티 국립공원을 탐방하며 거대한 세쿼이아 숲의 경이로움을 경험한다.</div></div>
+    <div class="topic-box">
+      <div class="topic-label">구조 흐름</div>
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-text"><b>도입:</b> 피셔맨스 워프에서 점심식사, 바다사자 구경</div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-text"><b>전개①:</b> 골든 게이트 브릿지 크루즈 — 석양 감상</div></div>
+      <div class="flow-step"><div class="flow-dot">3</div><div class="flow-text"><b>전개②:</b> 요세미티로 이동 — 변해가는 풍경, 공원 도착</div></div>
+      <div class="flow-step"><div class="flow-dot">4</div><div class="flow-text"><b>결론:</b> 세쿼이아 숲 탐방 — 그리즐리 자이언트의 웅장함 체감</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: 변형문제 -->
+  <div class="tab-content" id="p1-tab5">
+    <div class="sec-header">변형문제 · 서술형</div>
+
+    <!-- Q1 -->
+    <div class="quiz-block" id="p1q1">
+      <div class="quiz-q">1. 다음 글의 주제로 가장 적절한 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q1',false)">① 요세미티 국립공원의 생태 보존 방법</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q1',true)">② 샌프란시스코와 요세미티에서의 다양한 관광 경험</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q1',false)">③ 미국 서부 해산물 요리의 특징</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q1',false)">④ 골든 게이트 브릿지의 역사적 의의</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q1',false)">⑤ 여행 중 만나는 동물들의 생태</div>
+      <div class="quiz-explain" id="p1q1-exp">② 글 전체가 피셔맨스 워프 식사, 크루즈, 요세미티 이동, 세쿼이아 탐방 등 다양한 여행 경험을 순서대로 기술합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p1q1')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-block" id="p1q2">
+      <div class="quiz-q">2. 다음 빈칸에 들어갈 말로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">While exploring a trail in Yosemite, we stopped frequently to ________ the fresh air blowing through the giant sequoias.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q2',false)">① ignore</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q2',false)">② escape</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q2',true)">③ appreciate</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q2',false)">④ measure</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q2',false)">⑤ avoid</div>
+      <div class="quiz-explain" id="p1q2-exp">③ appreciate는 '감상하다, 즐기다'는 의미로, 신선한 공기를 맡으며 즐기는 문맥에 가장 적합합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p1q2')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-block" id="p1q3">
+      <div class="quiz-q">3. 다음 밑줄 친 부분 중 어법상 틀린 것은?<br><br>
+        <span style="color:#333">The sea lions <u>①peacefully lying</u> on the floats near the pier <u>②looked like</u> melting chocolate. They didn't <u>③smell pleasantly</u> up close, yet their cuteness <u>④delayed</u> our visit to the Golden Gate Bridge. We stopped frequently <u>⑤to appreciate</u> the fresh air.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q3',false)">① peacefully lying</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q3',false)">② looked like</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q3',true)">③ smell pleasantly</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q3',false)">④ delayed</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q3',false)">⑤ to appreciate</div>
+      <div class="quiz-explain" id="p1q3-exp">③ smell은 감각동사이므로 형용사 보어를 취합니다. smell pleasantly → smell pleasant가 올바른 표현입니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p1q3')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-block" id="p1q4">
+      <div class="quiz-q">4. 본문 내용과 일치하지 않는 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q4',false)">① 화자 일행은 피셔맨스 워프에서 점심을 먹었다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q4',true)">② 요세미티는 서울보다 약 10배 더 크다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q4',false)">③ Dan의 삼촌 Roy가 공원까지 태워다 주었다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q4',false)">④ 그리즐리 자이언트는 거의 3,000년 된 나무이다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q4',false)">⑤ 화자 일행은 요세미티에서 하이킹 전 햄버거를 먹었다.</div>
+      <div class="quiz-explain" id="p1q4-exp">② 본문에서 요세미티는 서울보다 약 5배 더 크다고 했습니다 (about five times bigger than Seoul).</div>
+      <button class="reset-btn" onclick="resetQuiz('p1q4')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-block" id="p1q5">
+      <div class="quiz-q">5. 주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">Fisherman's Wharf is popular for its pretty shops and seafood restaurants.</span><br><br>
+        (A) The next day, we traveled to Yosemite National Park. Dan's uncle Roy kindly gave us a ride to the park.<br>
+        (B) We chose to eat a roasted crab and clam chowder soup. The sea lions looked like melting chocolate.<br>
+        (C) While exploring a trail, we stopped frequently to appreciate the fresh air blowing through the giant sequoias.
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q5',false)">① (A)-(B)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q5',true)">② (B)-(A)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q5',false)">③ (B)-(C)-(A)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q5',false)">④ (C)-(A)-(B)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p1q5',false)">⑤ (A)-(C)-(B)</div>
+      <div class="quiz-explain" id="p1q5-exp">② 피셔맨스 워프 식사(B) → 요세미티 이동(A) → 탐방(C)의 시간 순서가 자연스럽습니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p1q5')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- 서술형 1 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 1</div>
+      <div class="subj-q">다음 빈칸을 채워 글의 핵심 내용을 완성하시오.</div>
+      <div class="subj-cond">조건: 본문에서 찾아 각각 1단어씩 쓸 것</div>
+      <p style="font-size:14px;color:#333;margin-bottom:12px;font-style:italic;">Yosemite National Park is ________ for Northern California's natural ________ of grand waterfalls, valleys, and countless forests.</p>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">famous / scenery</div>
+    </div>
+
+    <!-- 서술형 2 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 2</div>
+      <div class="subj-q">화자 일행이 요세미티에서 하이킹 전에 한 일과 그 이유를 영어로 서술하시오.</div>
+      <div class="subj-cond">조건: 완전한 영어 문장으로, 20단어 내외로 쓸 것</div>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">Each of them had a giant hamburger to fuel up for a hike when they arrived at Yosemite National Park.</div>
+    </div>
+  </div>
+</div>
+<!-- ===== PASSAGE 3 ===== -->
+<div id="passage-2" class="passage-wrap" style="display:none">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab(2,0)">① 전문</button>
+    <button class="tab-btn" onclick="showTab(2,1)">② 문장분석</button>
+    <button class="tab-btn" onclick="showTab(2,2)">③ 핵심단어</button>
+    <button class="tab-btn" onclick="showTab(2,3)">④ 전문해석</button>
+    <button class="tab-btn" onclick="showTab(2,4)">⑤ 주제·요지</button>
+    <button class="tab-btn" onclick="showTab(2,5)">⑥ 변형문제</button>
+  </div>
+
+  <!-- TAB 0: 전문 -->
+  <div class="tab-content active" id="p2-tab0">
+    <div class="sec-header">전문 — Yosemite Adventure</div>
+    <div class="passage-box">
+      Our hike took a dangerous turn at one point. As we made our way down a trail, we encountered a black bear. I was so excited that I took out my camera to take a picture. It must have smelled the cold cuts and chips we had packed because it began to approach us. Thinking quickly, Uncle Roy grabbed a stone and threw it, yelling and waving. After turning me around, Dan helped Uncle Roy push me back the way we came. Dan said, "I guess it's time to leave now." That wasn't a problem because I had gotten my picture!<br><br>
+      Another memorable part of the trip was the bike ride. Dan found out that the National Park has a bike rental service and offers hand-crank bikes. Dan persuaded me to try one, and soon I was able to use the hand crank pretty well. We had a fun day riding along the trails in the park. The Tunnel View in Yosemite Valley was like a masterpiece painted by Mother Nature. The trail also led us to green fields and streams where we saw some wildlife. Watching people floating down the Merced River and hiking the Half Dome was cool. It was indeed a wonderful trip, with lots of laughter, joy, and sweat. I am now in my room where I am organizing hundreds of photos, including one of the bottom half of a black bear to post on social media. Of course, I have valuable memories too. I was fortunate to have companions like Dan and Uncle Roy during the trip. There were obstacles to overcome and challenges to meet, but what adventure doesn't? I took a deep breath, dove into a new world, and faced challenges. All I needed to take with me was courage. I am already looking forward to my next trip in the future.
+    </div>
+  </div>
+
+  <!-- TAB 1: 문장분석 -->
+  <div class="tab-content" id="p2-tab1">
+    <div class="sec-header">문장분석</div>
+
+    <!-- S1 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">①</span>Our hike took a dangerous turn at one point.</div>
+      <div class="sent-slash">
+        Our hike / took a dangerous turn / at one point.<br>
+        <div class="slash-kor">우리의 하이킹은 / 위험한 전환점을 맞았다 / 어느 순간에.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ take a turn (관용표현)</span><br><span class="gex">▶ took a dangerous turn</span><br><span class="gpt">★ take a turn = 전환되다. take a dangerous/unexpected turn: 위험한/예상치 못한 방향으로 전환</span></div>
+    </div>
+
+    <!-- S2 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">②</span>As we made our way down a trail, we encountered a black bear.</div>
+      <div class="sent-slash">
+        As we made our way down a trail, / we encountered a black bear.<br>
+        <div class="slash-kor">우리가 산길을 내려가면서, / 우리는 흑곰과 마주쳤다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ make one's way (관용표현)</span><br><span class="gex">▶ made our way down a trail</span><br><span class="gpt">★ make one's way = 나아가다, 이동하다. make one's way + 방향/장소 전치사구</span></div>
+      <div class="gram-item"><span class="gname">◆ encounter (동사)</span><br><span class="gex">▶ we encountered a black bear</span><br><span class="gpt">★ encounter = come across = run into: 우연히 마주치다. 수능 어휘 빈출</span></div>
+    </div>
+
+    <!-- S3 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">③</span>I was so excited that I took out my camera to take a picture.</div>
+      <div class="sent-slash">
+        I was so excited / that I took out my camera / to take a picture.<br>
+        <div class="slash-kor">나는 너무 신이 났다 / 그래서 나는 카메라를 꺼냈다 / 사진을 찍기 위해.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ so ~ that (결과 부사절)</span><br><span class="gex">▶ was so excited that I took out my camera</span><br><span class="gpt">★ so + 형용사/부사 + that + 결과절 구조. such + 명사 + that과 구분 → 수능 최빈출</span></div>
+      <div class="gram-item"><span class="gname">◆ to부정사 (목적)</span><br><span class="gex">▶ to take a picture</span><br><span class="gpt">★ to take a picture = in order to take a picture: 목적의 to부정사</span></div>
+    </div>
+
+    <!-- S4 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">④</span>It must have smelled the cold cuts and chips we had packed because it began to approach us.</div>
+      <div class="sent-slash">
+        It must have smelled / the cold cuts and chips / we had packed / because it began to approach us.<br>
+        <div class="slash-kor">그것은 냄새를 맡았음이 틀림없다 / 우리가 챙긴 냉육과 과자 냄새를 / 왜냐하면 그것이 우리에게 다가오기 시작했기 때문이다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ must have p.p. (과거 추측)</span><br><span class="gex">▶ must have smelled</span><br><span class="gpt">★ must have p.p. = ~했음이 틀림없다 (과거 강한 추측). can't have p.p. (불가능한 과거)와 대조</span></div>
+      <div class="gram-item"><span class="gname">◆ 관계대명사 생략</span><br><span class="gex">▶ the cold cuts and chips we had packed</span><br><span class="gpt">★ = the cold cuts and chips (that/which) we had packed. 목적격 관계대명사 생략 가능</span></div>
+      <div class="gram-item"><span class="gname">◆ begin + to-V / -ing</span><br><span class="gex">▶ began to approach us</span><br><span class="gpt">★ begin은 to부정사와 동명사 모두 목적어로 취함. 의미 차이 없음</span></div>
+    </div>
+
+    <!-- S5 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑤</span>Thinking quickly, Uncle Roy grabbed a stone and threw it, yelling and waving.</div>
+      <div class="sent-slash">
+        Thinking quickly, / Uncle Roy grabbed a stone and threw it, / yelling and waving.<br>
+        <div class="slash-kor">재빨리 생각하여, / Roy 삼촌은 돌을 잡아 던졌고, / 소리를 지르고 손을 흔들면서.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 분사구문 (연속동작/방법)</span><br><span class="gex">▶ Thinking quickly</span><br><span class="gpt">★ As he thought quickly → Thinking quickly. 주어와 일치 확인 필수</span></div>
+      <div class="gram-item"><span class="gname">◆ 분사구문 (동시동작)</span><br><span class="gex">▶ yelling and waving</span><br><span class="gpt">★ grabbed and threw와 동시에 일어나는 동작을 분사구문으로 표현</span></div>
+    </div>
+
+    <!-- S6 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑥</span>After turning me around, Dan helped Uncle Roy push me back the way we came.</div>
+      <div class="sent-slash">
+        After turning me around, / Dan helped Uncle Roy / push me back / the way we came.<br>
+        <div class="slash-kor">나를 돌려세운 후, / Dan은 Roy 삼촌을 도와 / 나를 밀어 되돌아갔다 / 우리가 왔던 길로.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ help + 목적어 + 동사원형/to-V</span><br><span class="gex">▶ helped Uncle Roy push me back</span><br><span class="gpt">★ help + 목적어 + 동사원형 (to 생략 가능). helped Roy (to) push → 수능 어법 빈출</span></div>
+      <div class="gram-item"><span class="gname">◆ 전치사 + -ing (after ~ing)</span><br><span class="gex">▶ After turning me around</span><br><span class="gpt">★ 전치사(after) 뒤에 동명사(turning). after + to-V (×)</span></div>
+    </div>
+
+    <!-- S7 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑦</span>Dan said, "I guess it's time to leave now." That wasn't a problem because I had gotten my picture!</div>
+      <div class="sent-slash">
+        Dan said, "I guess it's time to leave now." / That wasn't a problem / because I had gotten my picture!<br>
+        <div class="slash-kor">Dan이 말했다, "이제 떠날 때인 것 같아." / 그것은 문제가 아니었다 / 왜냐하면 나는 이미 사진을 찍었기 때문이다!</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ It is time + to-V</span><br><span class="gex">▶ it's time to leave now</span><br><span class="gpt">★ It is time (for 사람) to-V = ~할 시간이다. It is time (that) 주어 + 과거동사와 혼동 주의</span></div>
+      <div class="gram-item"><span class="gname">◆ 과거완료 (had p.p.)</span><br><span class="gex">▶ I had gotten my picture</span><br><span class="gpt">★ 과거 시점(left) 이전에 완료된 사건을 과거완료로 표현</span></div>
+    </div>
+
+    <!-- S8 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑧</span>Dan found out that the National Park has a bike rental service and offers hand-crank bikes.</div>
+      <div class="sent-slash">
+        Dan found out / that the National Park / has a bike rental service / and offers hand-crank bikes.<br>
+        <div class="slash-kor">Dan은 알아냈다 / 국립공원이 / 자전거 대여 서비스를 갖추고 있으며 / 핸드크랭크 자전거를 제공한다는 것을.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ find out + that절</span><br><span class="gex">▶ found out that the National Park has ~</span><br><span class="gpt">★ find out = discover/learn. that절을 목적어로 취하는 동사구 패턴</span></div>
+    </div>
+
+    <!-- S9 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑨</span>Dan persuaded me to try one, and soon I was able to use the hand crank pretty well.</div>
+      <div class="sent-slash">
+        Dan persuaded me / to try one, / and soon I was able / to use the hand crank pretty well.<br>
+        <div class="slash-kor">Dan은 나를 설득했다 / 하나를 시도해보도록, / 그리고 곧 나는 할 수 있게 되었다 / 핸드크랭크를 꽤 잘 사용할.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ persuade + 목적어 + to-V (5형식)</span><br><span class="gex">▶ persuaded me to try one</span><br><span class="gpt">★ persuade + 목적어 + to부정사. = convince + 목적어 + to-V. 수능 구문 핵심</span></div>
+      <div class="gram-item"><span class="gname">◆ be able to-V (능력)</span><br><span class="gex">▶ I was able to use the hand crank</span><br><span class="gpt">★ be able to = can. 과거형: was/were able to (could와 구별 — could는 가능성도 내포)</span></div>
+    </div>
+
+    <!-- S10 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑩</span>The Tunnel View in Yosemite Valley was like a masterpiece painted by Mother Nature.</div>
+      <div class="sent-slash">
+        The Tunnel View / in Yosemite Valley / was like a masterpiece / painted by Mother Nature.<br>
+        <div class="slash-kor">요세미티 계곡의 터널 뷰는 / 걸작품 같았다 / 자연이 그린.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 과거분사구 (후위 수식, 수동)</span><br><span class="gex">▶ a masterpiece painted by Mother Nature</span><br><span class="gpt">★ painted by ~ 가 masterpiece를 후위 수식. 수동 의미의 과거분사</span></div>
+      <div class="gram-item"><span class="gname">◆ be like (비유)</span><br><span class="gex">▶ was like a masterpiece</span><br><span class="gpt">★ be like + 명사: ~같다. 직유법(simile) 표현 파악 — 내용이해 문제 가능</span></div>
+    </div>
+
+    <!-- S11 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑪</span>The trail also led us to green fields and streams where we saw some wildlife.</div>
+      <div class="sent-slash">
+        The trail also led us / to green fields and streams / where we saw some wildlife.<br>
+        <div class="slash-kor">그 산길은 또한 우리를 이끌었다 / 푸른 들판과 개울로 / 우리가 야생동물을 본.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 관계부사 where</span><br><span class="gex">▶ streams where we saw some wildlife</span><br><span class="gpt">★ where = in which. 장소 선행사(streams) + where. 관계대명사 which와 구별</span></div>
+      <div class="gram-item"><span class="gname">◆ lead + 목적어 + to (장소)</span><br><span class="gex">▶ led us to green fields</span><br><span class="gpt">★ lead A to B = A를 B로 이끌다. 4형식처럼 보이지만 3형식 + 전치사구</span></div>
+    </div>
+
+    <!-- S12 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑫</span>Watching people floating down the Merced River and hiking the Half Dome was cool.</div>
+      <div class="sent-slash">
+        Watching people / floating down the Merced River / and hiking the Half Dome / was cool.<br>
+        <div class="slash-kor">사람들이 / 머세드 강을 따라 떠내려가고 / 하프 돔을 오르는 것을 보는 것은 / 멋졌다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 동명사 주어 (단수 취급)</span><br><span class="gex">▶ Watching people ~ was cool</span><br><span class="gpt">★ 동명사구가 주어 → 단수 동사(was). Watching ~ were cool (×)</span></div>
+      <div class="gram-item"><span class="gname">◆ 지각동사 + 목적어 + 분사</span><br><span class="gex">▶ Watching people floating down the Merced River</span><br><span class="gpt">★ watch + 목적어 + 현재분사: 진행 중인 동작 강조</span></div>
+    </div>
+
+    <!-- S13 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑬</span>It was indeed a wonderful trip, with lots of laughter, joy, and sweat.</div>
+      <div class="sent-slash">
+        It was indeed a wonderful trip, / with lots of laughter, joy, and sweat.<br>
+        <div class="slash-kor">그것은 정말 멋진 여행이었다, / 많은 웃음, 기쁨, 그리고 땀과 함께.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ with + 명사 (부대상황)</span><br><span class="gex">▶ with lots of laughter, joy, and sweat</span><br><span class="gpt">★ 'with + 명사'가 부대상황/동반을 표현. 독립분사구문의 with 용법과 혼동 주의</span></div>
+    </div>
+
+    <!-- S14 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑭</span>I am now in my room where I am organizing hundreds of photos, including one of the bottom half of a black bear to post on social media.</div>
+      <div class="sent-slash">
+        I am now in my room / where I am organizing hundreds of photos, / including one of the bottom half of a black bear / to post on social media.<br>
+        <div class="slash-kor">나는 지금 내 방에 있다 / 수백 장의 사진을 정리하면서, / 흑곰의 아래쪽 절반을 찍은 한 장을 포함해서 / 소셜 미디어에 올릴.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 관계부사 where (계속적 용법)</span><br><span class="gex">▶ my room where I am organizing</span><br><span class="gpt">★ where = in which. my room에 대한 추가 설명. 계속적 용법</span></div>
+      <div class="gram-item"><span class="gname">◆ including (전치사)</span><br><span class="gex">▶ including one of the bottom half</span><br><span class="gpt">★ including = such as: 예시 열거 전치사. including -ing와 혼동 금지</span></div>
+    </div>
+
+    <!-- S15 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑮</span>I was fortunate to have companions like Dan and Uncle Roy during the trip.</div>
+      <div class="sent-slash">
+        I was fortunate / to have companions / like Dan and Uncle Roy / during the trip.<br>
+        <div class="slash-kor">나는 운이 좋았다 / 동반자를 가지게 되어서 / Dan과 Roy 삼촌 같은 / 여행 중에.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ be fortunate to-V</span><br><span class="gex">▶ was fortunate to have companions</span><br><span class="gpt">★ 감정형용사 + to부정사 (원인/이유). = It was fortunate that I had ~으로 환원 가능</span></div>
+    </div>
+
+    <!-- S16 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑯</span>There were obstacles to overcome and challenges to meet, but what adventure doesn't?</div>
+      <div class="sent-slash">
+        There were obstacles to overcome / and challenges to meet, / but what adventure doesn't?<br>
+        <div class="slash-kor">극복해야 할 장애물들이 있었고 / 맞서야 할 도전들도 있었지만, / 어떤 모험이 그렇지 않겠는가?</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ There is/are + 명사 + to-V (형용사적)</span><br><span class="gex">▶ obstacles to overcome, challenges to meet</span><br><span class="gpt">★ to부정사가 명사(obstacles/challenges)를 수식. 형용사적 용법</span></div>
+      <div class="gram-item"><span class="gname">◆ 수사의문문 (반어법)</span><br><span class="gex">▶ what adventure doesn't?</span><br><span class="gpt">★ = Every adventure has obstacles. 부정이지만 긍정 의미를 강조하는 수사의문문</span></div>
+    </div>
+
+    <!-- S17 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑰</span>I took a deep breath, dove into a new world, and faced challenges.</div>
+      <div class="sent-slash">
+        I took a deep breath, / dove into a new world, / and faced challenges.<br>
+        <div class="slash-kor">나는 깊게 숨을 들이쉬었고, / 새로운 세계에 뛰어들었으며, / 도전들과 맞섰다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ 병렬구조 (등위접속사 and)</span><br><span class="gex">▶ took ~ , dove ~ , and faced ~</span><br><span class="gpt">★ 세 동사가 and로 연결. 모두 과거형으로 일치 → 수능 병렬 구문 빈출</span></div>
+    </div>
+
+    <!-- S18 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑱</span>All I needed to take with me was courage.</div>
+      <div class="sent-slash">
+        All I needed to take with me / was courage.<br>
+        <div class="slash-kor">내가 가져가야 했던 것 전부는 / 용기였다.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ All (that) + 주어 + 동사 + was ~</span><br><span class="gex">▶ All I needed to take with me was courage</span><br><span class="gpt">★ All (= the only thing). 관계대명사 that 생략. 주어가 All이므로 단수 was → 수능 핵심</span></div>
+    </div>
+
+    <!-- S19 -->
+    <div class="sent-block">
+      <div class="sent-eng"><span class="sent-num">⑲</span>I am already looking forward to my next trip in the future.</div>
+      <div class="sent-slash">
+        I am already looking forward to / my next trip / in the future.<br>
+        <div class="slash-kor">나는 벌써 기대하고 있다 / 나의 다음 여행을 / 미래에.</div>
+      </div>
+      <div class="gram-item"><span class="gname">◆ look forward to -ing/명사</span><br><span class="gex">▶ looking forward to my next trip</span><br><span class="gpt">★ to는 전치사 → 뒤에 동명사 또는 명사. look forward to + to부정사 (×) → 수능 최빈출 어법</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 핵심단어 -->
+  <div class="tab-content" id="p2-tab2">
+    <div class="sec-header">핵심단어 및 표현</div>
+    <div class="vocab-item"><span class="vocab-word">encounter</span><span class="vocab-pos">v./n.</span><span class="vocab-meaning">마주치다 / 우연한 만남</span><span class="vocab-deriv">—</span></div>
+    <div class="vocab-item"><span class="vocab-word">approach</span><span class="vocab-pos">v./n.</span><span class="vocab-meaning">접근하다 / 접근</span><span class="vocab-deriv">approachable (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">persuade</span><span class="vocab-pos">v.</span><span class="vocab-meaning">설득하다</span><span class="vocab-deriv">persuasion (n.), persuasive (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">memorable</span><span class="vocab-pos">adj.</span><span class="vocab-meaning">기억에 남는</span><span class="vocab-deriv">memory (n.), memorize (v.), memorably (adv.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">masterpiece</span><span class="vocab-pos">n.</span><span class="vocab-meaning">걸작, 명작</span><span class="vocab-deriv">master (n./v./adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">wildlife</span><span class="vocab-pos">n.</span><span class="vocab-meaning">야생동물, 야생생물</span><span class="vocab-deriv">wild (adj.), wilderness (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">obstacle</span><span class="vocab-pos">n.</span><span class="vocab-meaning">장애물</span><span class="vocab-deriv">obstruct (v.), obstruction (n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">courage</span><span class="vocab-pos">n.</span><span class="vocab-meaning">용기</span><span class="vocab-deriv">courageous (adj.), courageously (adv.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">fortunate</span><span class="vocab-pos">adj.</span><span class="vocab-meaning">운이 좋은</span><span class="vocab-deriv">fortune (n.), fortunately (adv.), unfortunate (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">organize</span><span class="vocab-pos">v.</span><span class="vocab-meaning">정리하다, 조직하다</span><span class="vocab-deriv">organization (n.), organized (adj.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">dive into</span><span class="vocab-pos">phr.</span><span class="vocab-meaning">~에 뛰어들다</span><span class="vocab-deriv">dive (v./n.)</span></div>
+    <div class="vocab-item"><span class="vocab-word">look forward to -ing</span><span class="vocab-pos">phr.</span><span class="vocab-meaning">~하기를 고대하다</span><span class="vocab-deriv">—</span></div>
+  </div>
+
+  <!-- TAB 3: 전문해석 -->
+  <div class="tab-content" id="p2-tab3">
+    <div class="sec-header">전문해석</div>
+    <div class="trans-box">
+      하이킹 도중 어느 순간 아찔한 상황이 벌어졌다. 산길을 내려가던 중 흑곰과 맞닥뜨린 것이다. 나는 너무 신이 나서 카메라를 꺼내 사진을 찍으려 했다. 우리가 챙긴 냉육과 과자 냄새를 맡은 것인지, 곰이 우리 쪽으로 다가오기 시작했다. Roy 삼촌은 재빨리 판단하여 돌을 집어 던지며 소리를 지르고 손을 흔들었다. Dan은 나를 반대 방향으로 돌려세운 뒤 Roy 삼촌과 함께 우리가 왔던 길로 나를 밀어 되돌아갔다. Dan이 말했다, "이제 떠날 때인 것 같아." 하지만 나에게는 전혀 문제가 되지 않았다—이미 사진은 찍었으니까!<br><br>
+      이번 여행의 또 다른 인상적인 순간은 자전거 타기였다. Dan이 국립공원에 자전거 대여 서비스가 있고 핸드크랭크 자전거도 제공한다는 사실을 알아냈다. Dan이 한번 타보자고 나를 설득했고, 얼마 지나지 않아 나는 핸드크랭크를 꽤 능숙하게 사용할 수 있게 되었다. 우리는 공원 산책로를 따라 자전거를 타며 즐거운 하루를 보냈다. 요세미티 계곡의 터널 뷰는 자연이 그려낸 걸작 같았다. 산책로는 또 우리를 푸른 들판과 개울가로 이끌었는데, 그곳에서 야생동물도 볼 수 있었다. 머세드 강을 따라 떠내려가는 사람들과 하프 돔을 오르는 이들을 바라보는 것도 멋진 경험이었다. 그것은 정말 웃음과 기쁨, 그리고 땀이 넘치는 훌륭한 여행이었다. 지금 나는 방에서 소셜 미디어에 올릴 흑곰의 아랫부분 사진을 포함해 수백 장의 사진을 정리하고 있다. 물론 소중한 추억들도 가슴에 담겨 있다. 여행 내내 Dan과 Roy 삼촌 같은 동반자들이 곁에 있어 정말 행운이었다. 극복해야 할 장애물과 도전도 있었지만, 모험이란 원래 그런 것이 아닌가? 나는 깊게 숨을 들이쉬고 새로운 세계에 뛰어들어 도전들과 맞섰다. 내게 필요한 것은 오직 용기뿐이었다. 나는 벌써 다음 여행을 손꼽아 기다리고 있다.
+    </div>
+  </div>
+
+  <!-- TAB 4: 주제·요지 -->
+  <div class="tab-content" id="p2-tab4">
+    <div class="sec-header">주제 · 요지 · 구조</div>
+    <div class="topic-box"><div class="topic-label">주 제</div><div class="topic-text">요세미티에서의 모험과 도전, 그리고 여행의 의미</div></div>
+    <div class="topic-box"><div class="topic-label">요 지</div><div class="topic-text">화자는 흑곰 조우, 핸드크랭크 자전거 도전 등 예상치 못한 경험을 통해 용기와 모험의 가치를 깨닫고, 동반자들과의 추억 속에서 진정한 여행의 의미를 발견한다.</div></div>
+    <div class="topic-box">
+      <div class="topic-label">구조 흐름</div>
+      <div class="flow-step"><div class="flow-dot">1</div><div class="flow-text"><b>도입:</b> 하이킹 중 흑곰 조우 → 위기 대처와 탈출 (유머)</div></div>
+      <div class="flow-step"><div class="flow-dot">2</div><div class="flow-text"><b>전개①:</b> 핸드크랭크 자전거 도전 → 터널 뷰, 야생동물 관찰</div></div>
+      <div class="flow-step"><div class="flow-dot">3</div><div class="flow-text"><b>전개②:</b> 여행 마무리 — 추억 정리, 동반자에 대한 감사</div></div>
+      <div class="flow-step"><div class="flow-dot">4</div><div class="flow-text"><b>결론:</b> 용기가 모험의 핵심 → 다음 여행 기대</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: 변형문제 -->
+  <div class="tab-content" id="p2-tab5">
+    <div class="sec-header">변형문제 · 서술형</div>
+
+    <!-- Q1 -->
+    <div class="quiz-block" id="p2q1">
+      <div class="quiz-q">1. 다음 글의 주제로 가장 적절한 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q1',false)">① 요세미티 흑곰의 생태와 습성</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q1',false)">② 핸드크랭크 자전거의 발명과 보급</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q1',true)">③ 예상치 못한 모험과 도전 속에서 발견한 여행의 의미</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q1',false)">④ 장애인 여행자를 위한 국립공원 시설 소개</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q1',false)">⑤ 소셜 미디어를 통한 여행 기록 방법</div>
+      <div class="quiz-explain" id="p2q1-exp">③ 흑곰 조우, 핸드크랭크 자전거 등의 예상치 못한 경험을 통해 용기와 모험의 가치를 깨닫는 내용이 주제입니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p2q1')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quiz-block" id="p2q2">
+      <div class="quiz-q">2. 다음 빈칸에 들어갈 말로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">There were obstacles to overcome and challenges to meet, but what adventure doesn't? I took a deep breath and dove into a new world. All I needed to take with me was ________.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q2',false)">① equipment</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q2',false)">② money</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q2',true)">③ courage</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q2',false)">④ a map</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q2',false)">⑤ experience</div>
+      <div class="quiz-explain" id="p2q2-exp">③ 글의 결론에 해당하는 부분으로, 모험에서 가장 필요한 것은 '용기(courage)'라는 교훈을 전달합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p2q2')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quiz-block" id="p2q3">
+      <div class="quiz-q">3. 다음 밑줄 친 부분 중 어법상 틀린 것은?<br><br>
+        <span style="color:#333">Dan persuaded me <u>①to try</u> one, and soon I was able <u>②to use</u> the hand crank pretty well. After <u>③turning</u> me around, Dan helped Uncle Roy <u>④to pushing</u> me back. All I needed to take with me <u>⑤was</u> courage.</span>
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q3',false)">① to try</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q3',false)">② to use</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q3',false)">③ turning</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q3',true)">④ to pushing</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q3',false)">⑤ was</div>
+      <div class="quiz-explain" id="p2q3-exp">④ help + 목적어 + 동사원형(또는 to-V). 'to pushing'은 잘못된 형태이며, 'push' 또는 'to push'가 되어야 합니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p2q3')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q4 -->
+    <div class="quiz-block" id="p2q4">
+      <div class="quiz-q">4. 본문 내용과 일치하지 않는 것은?</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q4',false)">① 화자 일행은 하이킹 중 흑곰을 만났다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q4',true)">② Dan이 돌을 던져 곰을 쫓았다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q4',false)">③ 국립공원에는 핸드크랭크 자전거 대여 서비스가 있다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q4',false)">④ 화자는 흑곰 사진을 소셜 미디어에 올리려 한다.</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q4',false)">⑤ 화자는 이번 여행에서 용기가 가장 필요한 것임을 깨달았다.</div>
+      <div class="quiz-explain" id="p2q4-exp">② 돌을 집어 던진 것은 Dan이 아니라 Uncle Roy(삼촌)입니다. "Uncle Roy grabbed a stone and threw it."</div>
+      <button class="reset-btn" onclick="resetQuiz('p2q4')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- Q5 -->
+    <div class="quiz-block" id="p2q5">
+      <div class="quiz-q">5. 주어진 글 다음에 이어질 글의 순서로 가장 적절한 것은?<br><br>
+        <span style="font-style:italic;color:#333">Our hike took a dangerous turn at one point.</span><br><br>
+        (A) Another memorable part of the trip was the bike ride. Dan persuaded me to try a hand-crank bike, and we had a fun day riding along the trails.<br>
+        (B) As we made our way down a trail, we encountered a black bear. Uncle Roy grabbed a stone and threw it, and we retreated safely.<br>
+        (C) It was indeed a wonderful trip. All I needed was courage, and I am already looking forward to my next trip.
+      </div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q5',true)">① (B)-(A)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q5',false)">② (A)-(B)-(C)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q5',false)">③ (B)-(C)-(A)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q5',false)">④ (C)-(A)-(B)</div>
+      <div class="quiz-opt" onclick="checkAnswer(this,'p2q5',false)">⑤ (A)-(C)-(B)</div>
+      <div class="quiz-explain" id="p2q5-exp">① 흑곰 조우(B) → 자전거 타기(A) → 여행 마무리와 교훈(C)의 사건 전개 순서가 자연스럽습니다.</div>
+      <button class="reset-btn" onclick="resetQuiz('p2q5')">↺ 다시 풀기</button>
+    </div>
+
+    <!-- 서술형 1 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 1</div>
+      <div class="subj-q">다음 빈칸을 채워 글의 핵심 내용을 완성하시오.</div>
+      <div class="subj-cond">조건: 본문에서 찾아 각각 1단어씩 쓸 것</div>
+      <p style="font-size:14px;color:#333;margin-bottom:12px;font-style:italic;">There were ________ to overcome and challenges to meet, but all the writer needed was ________ to dive into a new world.</p>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">obstacles / courage</div>
+    </div>
+
+    <!-- 서술형 2 -->
+    <div class="subj-block">
+      <div class="quiz-q">📝 서술형 2</div>
+      <div class="subj-q">흑곰이 화자 일행에게 다가온 이유와 Roy 삼촌의 대처 방법을 영어로 서술하시오.</div>
+      <div class="subj-cond">조건: 완전한 영어 문장으로, 25단어 내외로 쓸 것</div>
+      <textarea class="answer-area" placeholder="답을 여기에 작성하세요..."></textarea>
+      <button class="toggle-ans-btn" onclick="toggleModel(this)">모범답안 보기</button>
+      <div class="model-answer">The bear must have smelled the cold cuts and chips they had packed, so Uncle Roy grabbed a stone and threw it while yelling and waving to drive it away.</div>
+    </div>
+  </div>
+</div>
+  <div class="watermark">에듀케레 영수학원의 분석지 · Visang-4 · 고2 영어 독해 완전분석</div>
+</div><!-- end #main -->
+
+<script>
+// 현재 활성 지문
+var currentPassage = 0;
+
+function showPassage(idx) {
+  // 모든 passage 숨기기
+  var wraps = document.querySelectorAll('.passage-wrap');
+  for (var i = 0; i < wraps.length; i++) {
+    wraps[i].style.display = 'none';
+  }
+  // 선택된 passage 표시
+  wraps[idx].style.display = 'block';
+  currentPassage = idx;
+
+  // 사이드바 버튼 업데이트
+  var btns = document.querySelectorAll('.passage-btn');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].classList.remove('active');
+  }
+  btns[idx].classList.add('active');
+}
+
+function showTab(passageIdx, tabIdx) {
+  var wrap = document.querySelectorAll('.passage-wrap')[passageIdx];
+  // 탭 컨텐츠 전환
+  var contents = wrap.querySelectorAll('.tab-content');
+  for (var i = 0; i < contents.length; i++) {
+    contents[i].classList.remove('active');
+  }
+  contents[tabIdx].classList.add('active');
+
+  // 탭 버튼 활성화
+  var tabBtns = wrap.querySelectorAll('.tab-btn');
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].classList.remove('active');
+  }
+  tabBtns[tabIdx].classList.add('active');
+}
+
+function checkAnswer(el, quizId, isCorrect) {
+  var block = document.getElementById(quizId);
+  // 이미 답한 경우 무시
+  if (block.dataset.answered === 'true') return;
+  block.dataset.answered = 'true';
+
+  var opts = block.querySelectorAll('.quiz-opt');
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].style.pointerEvents = 'none';
+  }
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    el.innerHTML = '✓ ' + el.innerHTML;
+  } else {
+    el.classList.add('wrong');
+    el.innerHTML = '✗ ' + el.innerHTML;
+    // 정답 표시
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i] !== el) {
+        // 정답 찾아서 표시
+        var testBlock = { dataset: { answered: 'false' } };
+        if (opts[i].getAttribute('onclick') && opts[i].getAttribute('onclick').indexOf('true') !== -1) {
+          opts[i].classList.add('reveal-correct');
+          opts[i].innerHTML = '✓ ' + opts[i].innerHTML;
+        }
+      }
+    }
+  }
+
+  var exp = document.getElementById(quizId + '-exp');
+  if (exp) exp.classList.add('show');
+}
+
+function resetQuiz(quizId) {
+  var block = document.getElementById(quizId);
+  block.dataset.answered = 'false';
+
+  var opts = block.querySelectorAll('.quiz-opt');
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].classList.remove('correct', 'wrong', 'reveal-correct');
+    opts[i].style.pointerEvents = '';
+    // 텍스트에서 ✓ ✗ 제거
+    opts[i].innerHTML = opts[i].innerHTML.replace(/^[✓✗] /, '');
+  }
+
+  var exp = document.getElementById(quizId + '-exp');
+  if (exp) exp.classList.remove('show');
+}
+
+function toggleModel(btn) {
+  var ans = btn.nextElementSibling;
+  if (ans.classList.contains('show')) {
+    ans.classList.remove('show');
+    btn.textContent = '모범답안 보기';
+  } else {
+    ans.classList.add('show');
+    btn.textContent = '모범답안 닫기';
+  }
+}
+</script>
+</body>
+</html>
